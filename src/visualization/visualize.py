@@ -4,16 +4,14 @@ import pandas as pd
 import numpy as np
 
 
-plt.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei', 'Arial Unicode MS']
-plt.rcParams['axes.unicode_minus'] = False
 sns.set_style("whitegrid")
 
 
 def plot_correlation_heatmap(X, y, save_path=None):
     """
-    绘制特征相关性热力图
+    Plot correlation heatmap
     """
-    print("\n生成相关性热力图...")
+    print("\nGenerating correlation heatmap...")
     
     df = pd.concat([X, y], axis=1)
     corr = df.corr()
@@ -31,12 +29,12 @@ def plot_correlation_heatmap(X, y, save_path=None):
         fmt='.2f',
         cbar_kws={'shrink': 0.8}
     )
-    plt.title('特征相关性热力图', fontsize=14, fontweight='bold')
+    plt.title('Feature Correlation Heatmap', fontsize=14, fontweight='bold')
     plt.tight_layout()
     
     if save_path:
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
-        print(f"热力图已保存至: {save_path}")
+        print(f"Heatmap saved to: {save_path}")
     
     plt.close()
     return save_path
@@ -44,9 +42,9 @@ def plot_correlation_heatmap(X, y, save_path=None):
 
 def plot_feature_distributions(X, save_path=None):
     """
-    绘制特征分布直方图
+    Plot feature distributions
     """
-    print("生成特征分布图...")
+    print("Generating feature distributions...")
     
     n_features = X.shape[1]
     n_cols = 3
@@ -57,24 +55,24 @@ def plot_feature_distributions(X, save_path=None):
     
     for i, col in enumerate(X.columns):
         sns.histplot(X[col], kde=True, ax=axes[i], bins=30, color='skyblue', edgecolor='black')
-        axes[i].set_title(f'{col} 分布', fontsize=12)
+        axes[i].set_title(f'{col} Distribution', fontsize=12)
         axes[i].set_xlabel('')
-        axes[i].set_ylabel('频数')
+        axes[i].set_ylabel('Frequency')
         
         skewness = X[col].skew()
-        axes[i].text(0.95, 0.95, f'偏度: {skewness:.2f}', 
+        axes[i].text(0.95, 0.95, f'Skewness: {skewness:.2f}', 
                     transform=axes[i].transAxes, ha='right', va='top',
                     bbox=dict(boxstyle='round', facecolor='white', alpha=0.8))
     
     for j in range(i + 1, len(axes)):
         axes[j].axis('off')
     
-    plt.suptitle('特征分布直方图', fontsize=16, fontweight='bold', y=1.01)
+    plt.suptitle('Feature Distribution Histograms', fontsize=16, fontweight='bold', y=1.01)
     plt.tight_layout()
     
     if save_path:
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
-        print(f"特征分布图已保存至: {save_path}")
+        print(f"Feature distributions saved to: {save_path}")
     
     plt.close()
     return save_path
@@ -82,29 +80,29 @@ def plot_feature_distributions(X, save_path=None):
 
 def plot_target_distribution(y, save_path=None):
     """
-    绘制目标变量分布
+    Plot target variable distribution
     """
-    print("生成目标变量分布图...")
+    print("Generating target distribution...")
     
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
     
     sns.histplot(y, kde=True, ax=ax1, bins=30, color='coral', edgecolor='black')
-    ax1.set_title('房屋价格分布 (原始)', fontsize=12, fontweight='bold')
-    ax1.set_xlabel('房屋中位数价值 (10万美元)')
-    ax1.set_ylabel('频数')
+    ax1.set_title('House Price Distribution (Original)', fontsize=12, fontweight='bold')
+    ax1.set_xlabel('Median House Value (100K USD)')
+    ax1.set_ylabel('Frequency')
     
     y_log = np.log1p(y)
     sns.histplot(y_log, kde=True, ax=ax2, bins=30, color='seagreen', edgecolor='black')
-    ax2.set_title('房屋价格分布 (对数变换)', fontsize=12, fontweight='bold')
-    ax2.set_xlabel('log(房屋中位数价值 + 1)')
-    ax2.set_ylabel('频数')
+    ax2.set_title('House Price Distribution (Log Transformed)', fontsize=12, fontweight='bold')
+    ax2.set_xlabel('log(Median House Value + 1)')
+    ax2.set_ylabel('Frequency')
     
-    plt.suptitle('目标变量分布分析', fontsize=16, fontweight='bold', y=1.01)
+    plt.suptitle('Target Variable Distribution Analysis', fontsize=16, fontweight='bold', y=1.01)
     plt.tight_layout()
     
     if save_path:
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
-        print(f"目标变量分布图已保存至: {save_path}")
+        print(f"Target distribution saved to: {save_path}")
     
     plt.close()
     return save_path
@@ -112,21 +110,25 @@ def plot_target_distribution(y, save_path=None):
 
 def plot_model_comparison(comparison_df, save_path=None):
     """
-    绘制模型比较图
+    Plot model comparison
     """
-    print("生成模型比较图...")
+    print("Generating model comparison...")
     
     fig, axes = plt.subplots(1, 3, figsize=(18, 5))
     
     metrics = ['MAE', 'RMSE', 'R2']
     colors = ['#FF6B6B', '#4ECDC4', '#45B7D1']
-    titles = ['MAE 比较 (越小越好)', 'RMSE 比较 (越小越好)', 'R² 比较 (越大越好)']
+    titles = [
+        'MAE Comparison (Lower is Better)', 
+        'RMSE Comparison (Lower is Better)', 
+        'R² Comparison (Higher is Better)'
+    ]
     
     for i, (metric, color, title) in enumerate(zip(metrics, colors, titles)):
         bars = axes[i].bar(comparison_df['Model'], comparison_df[metric], color=color, edgecolor='black', alpha=0.8)
         axes[i].set_title(title, fontsize=12, fontweight='bold')
         axes[i].set_ylabel(metric)
-        axes[i].set_xlabel('模型')
+        axes[i].set_xlabel('Model')
         axes[i].tick_params(axis='x', rotation=45)
         
         for bar in bars:
@@ -135,12 +137,12 @@ def plot_model_comparison(comparison_df, save_path=None):
                         f'{height:.4f}',
                         ha='center', va='bottom', fontsize=10, fontweight='bold')
     
-    plt.suptitle('模型性能指标比较', fontsize=16, fontweight='bold', y=1.02)
+    plt.suptitle('Model Performance Metrics Comparison', fontsize=16, fontweight='bold', y=1.02)
     plt.tight_layout()
     
     if save_path:
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
-        print(f"模型比较图已保存至: {save_path}")
+        print(f"Model comparison saved to: {save_path}")
     
     plt.close()
     return save_path
@@ -148,9 +150,9 @@ def plot_model_comparison(comparison_df, save_path=None):
 
 def plot_predictions_vs_actual(y_test, predictions, model_names, save_path=None):
     """
-    绘制预测值与真实值对比图
+    Plot predictions vs actual values
     """
-    print("生成预测值与真实值对比图...")
+    print("Generating predictions vs actual...")
     
     n_models = len(model_names)
     n_cols = 2
@@ -169,11 +171,11 @@ def plot_predictions_vs_actual(y_test, predictions, model_names, save_path=None)
         
         min_val = min(y_test.min(), y_pred.min())
         max_val = max(y_test.max(), y_pred.max())
-        ax.plot([min_val, max_val], [min_val, max_val], 'r--', lw=2, label='完美预测线')
+        ax.plot([min_val, max_val], [min_val, max_val], 'r--', lw=2, label='Perfect Prediction')
         
-        ax.set_xlabel('真实值', fontsize=11)
-        ax.set_ylabel('预测值', fontsize=11)
-        ax.set_title(f'{model_name}\n预测值 vs 真实值', fontsize=12, fontweight='bold')
+        ax.set_xlabel('Actual Values', fontsize=11)
+        ax.set_ylabel('Predicted Values', fontsize=11)
+        ax.set_title(f'{model_name}\nPredictions vs Actual Values', fontsize=12, fontweight='bold')
         ax.legend(loc='upper left')
         ax.set_xlim(min_val, max_val)
         ax.set_ylim(min_val, max_val)
@@ -182,12 +184,12 @@ def plot_predictions_vs_actual(y_test, predictions, model_names, save_path=None)
     for j in range(i + 1, len(axes)):
         axes[j].axis('off')
     
-    plt.suptitle('模型预测值与真实值对比', fontsize=16, fontweight='bold', y=1.02)
+    plt.suptitle('Model Predictions vs Actual Values Comparison', fontsize=16, fontweight='bold', y=1.02)
     plt.tight_layout()
     
     if save_path:
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
-        print(f"预测对比图已保存至: {save_path}")
+        print(f"Predictions vs actual saved to: {save_path}")
     
     plt.close()
     return save_path
@@ -195,9 +197,9 @@ def plot_predictions_vs_actual(y_test, predictions, model_names, save_path=None)
 
 def plot_residuals(y_test, predictions, model_names, save_path=None):
     """
-    绘制残差图
+    Plot residual analysis
     """
-    print("生成残差分析图...")
+    print("Generating residual analysis...")
     
     n_models = len(model_names)
     n_cols = 2
@@ -216,15 +218,15 @@ def plot_residuals(y_test, predictions, model_names, save_path=None):
         ax.scatter(y_pred, residuals, alpha=0.5, edgecolors='none', s=20)
         ax.axhline(y=0, color='r', linestyle='--', lw=2)
         
-        ax.set_xlabel('预测值', fontsize=11)
-        ax.set_ylabel('残差 (真实值 - 预测值)', fontsize=11)
-        ax.set_title(f'{model_name}\n残差分析', fontsize=12, fontweight='bold')
+        ax.set_xlabel('Predicted Values', fontsize=11)
+        ax.set_ylabel('Residuals (Actual - Predicted)', fontsize=11)
+        ax.set_title(f'{model_name}\nResidual Analysis', fontsize=12, fontweight='bold')
         ax.grid(True, alpha=0.3)
         
         mean_res = residuals.mean()
         std_res = residuals.std()
         ax.text(0.02, 0.98, 
-                f'均值: {mean_res:.4f}\n标准差: {std_res:.4f}',
+                f'Mean: {mean_res:.4f}\nStd: {std_res:.4f}',
                 transform=ax.transAxes,
                 verticalalignment='top',
                 bbox=dict(boxstyle='round', facecolor='white', alpha=0.8))
@@ -232,12 +234,12 @@ def plot_residuals(y_test, predictions, model_names, save_path=None):
     for j in range(i + 1, len(axes)):
         axes[j].axis('off')
     
-    plt.suptitle('模型残差分析', fontsize=16, fontweight='bold', y=1.02)
+    plt.suptitle('Model Residual Analysis', fontsize=16, fontweight='bold', y=1.02)
     plt.tight_layout()
     
     if save_path:
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
-        print(f"残差图已保存至: {save_path}")
+        print(f"Residual analysis saved to: {save_path}")
     
     plt.close()
     return save_path
@@ -245,9 +247,9 @@ def plot_residuals(y_test, predictions, model_names, save_path=None):
 
 def plot_feature_importance(feature_importance, model_name, top_n=15, save_path=None):
     """
-    绘制特征重要性图
+    Plot feature importance
     """
-    print(f"生成 {model_name} 特征重要性图...")
+    print(f"Generating {model_name} feature importance...")
     
     if len(feature_importance) > top_n:
         feature_importance = feature_importance.head(top_n)
@@ -264,9 +266,9 @@ def plot_feature_importance(feature_importance, model_name, top_n=15, save_path=
     
     plt.yticks(range(len(feature_importance)), feature_importance['feature'])
     plt.gca().invert_yaxis()
-    plt.xlabel('重要性', fontsize=12)
-    plt.ylabel('特征', fontsize=12)
-    plt.title(f'{model_name} - 特征重要性 (Top {top_n})', fontsize=14, fontweight='bold')
+    plt.xlabel('Importance', fontsize=12)
+    plt.ylabel('Feature', fontsize=12)
+    plt.title(f'{model_name} - Feature Importance (Top {top_n})', fontsize=14, fontweight='bold')
     
     for i, (bar, imp) in enumerate(zip(bars, feature_importance['importance'])):
         plt.text(imp, bar.get_y() + bar.get_height()/2,
@@ -276,78 +278,7 @@ def plot_feature_importance(feature_importance, model_name, top_n=15, save_path=
     
     if save_path:
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
-        print(f"特征重要性图已保存至: {save_path}")
+        print(f"Feature importance saved to: {save_path}")
     
     plt.close()
     return save_path
-
-
-def generate_all_visualizations(X, y, results, comparison_df, output_dir='./output'):
-    """
-    生成所有可视化图表
-    """
-    import os
-    
-    if not os.path.exists(output_dir):
-        os.makedirs(output_dir)
-    
-    print("\n" + "=" * 60)
-    print("开始生成可视化图表...")
-    print("=" * 60)
-    
-    visualization_paths = {}
-    
-    visualization_paths['correlation_heatmap'] = plot_correlation_heatmap(
-        X, y, 
-        save_path=os.path.join(output_dir, 'correlation_heatmap.png')
-    )
-    
-    visualization_paths['feature_distributions'] = plot_feature_distributions(
-        X, 
-        save_path=os.path.join(output_dir, 'feature_distributions.png')
-    )
-    
-    visualization_paths['target_distribution'] = plot_target_distribution(
-        y, 
-        save_path=os.path.join(output_dir, 'target_distribution.png')
-    )
-    
-    visualization_paths['model_comparison'] = plot_model_comparison(
-        comparison_df, 
-        save_path=os.path.join(output_dir, 'model_comparison.png')
-    )
-    
-    model_names = []
-    predictions = []
-    for model_name, result in results.items():
-        model_names.append(model_name)
-        predictions.append(result['y_pred_test'])
-    
-    visualization_paths['predictions_vs_actual'] = plot_predictions_vs_actual(
-        results['LinearRegression']['y_pred_test'].shape[0] > 0 and results['LinearRegression']['y_pred_test'] is not None,
-        predictions, 
-        model_names,
-        save_path=os.path.join(output_dir, 'predictions_vs_actual.png')
-    )
-    
-    y_test = results['LinearRegression']['y_pred_test'].shape[0] > 0 and results['LinearRegression']['y_pred_test'] is not None
-    visualization_paths['residuals'] = plot_residuals(
-        results['LinearRegression']['y_pred_test'].shape[0] > 0 and results['LinearRegression']['y_pred_test'] is not None,
-        predictions, 
-        model_names,
-        save_path=os.path.join(output_dir, 'residuals.png')
-    )
-    
-    for model_name in ['RandomForest', 'XGBoost']:
-        if results.get(model_name) and results[model_name].get('feature_importance') is not None:
-            visualization_paths[f'{model_name}_feature_importance'] = plot_feature_importance(
-                results[model_name]['feature_importance'],
-                model_name,
-                save_path=os.path.join(output_dir, f'{model_name}_feature_importance.png')
-            )
-    
-    print("\n" + "=" * 60)
-    print("可视化图表生成完成!")
-    print("=" * 60)
-    
-    return visualization_paths
